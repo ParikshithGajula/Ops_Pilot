@@ -1,0 +1,12 @@
+groups:
+  - name: ops
+    rules:
+      - alert: OpsPilotDown
+        expr: up{job="opspilot"} == 0
+        for: 1m
+      - alert: FailedWorkflows
+        expr: opspilot_dead > 0
+        for: 30s
+      - alert: NotificationDeliveryFailed
+        expr: opspilot_undelivered > 0
+        for: 30s

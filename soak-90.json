@@ -1,0 +1,59 @@
+{
+  "seconds": 90,
+  "clients": 8,
+  "overall": {
+    "requests": 2649,
+    "errors": 0,
+    "p50": 16.0,
+    "p95": 78.0,
+    "p99": 172.0
+  },
+  "created": 28,
+  "completed": 28,
+  "by_type": {
+    "list": {
+      "requests": 1955,
+      "errors": 0,
+      "p50": 16.0,
+      "p95": 93.0,
+      "p99": 172.0
+    },
+    "summary": {
+      "requests": 442,
+      "errors": 0,
+      "p50": 15.0,
+      "p95": 63.0,
+      "p99": 157.0
+    },
+    "search": {
+      "requests": 224,
+      "errors": 0,
+      "p50": 16.0,
+      "p95": 47.0,
+      "p99": 110.0
+    },
+    "create": {
+      "requests": 28,
+      "errors": 0,
+      "p50": 15.0,
+      "p95": 62.0,
+      "p99": 110.0
+    }
+  },
+  "minutes": [
+    {
+      "requests": 1753,
+      "errors": 0,
+      "p50": 16.0,
+      "p95": 79.0,
+      "p99": 187.0
+    },
+    {
+      "requests": 896,
+      "errors": 0,
+      "p50": 15.0,
+      "p95": 47.0,
+      "p99": 140.0
+    }
+  ]
+}

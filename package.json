@@ -1,0 +1,26 @@
+{
+  "name": "ops_pilot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "tsc --noEmit --jsx react-jsx --module preserve --target es2022 --skipLibCheck --types vite/client main.tsx",
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xyflow/react": "^13.1.0",
+    "esbuild-wasm": "^0.28.2",
+    "lucide-react": "^1.94.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

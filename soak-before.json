@@ -1,0 +1,451 @@
+{
+  "seconds": 600,
+  "clients": 16,
+  "overall": {
+    "requests": 34976,
+    "errors": 0,
+    "p50": 9.84,
+    "p95": 68.24,
+    "p99": 305.45
+  },
+  "created": 183,
+  "completed": 183,
+  "by_type": {
+    "list": {
+      "requests": 26043,
+      "errors": 0,
+      "p50": 10.4,
+      "p95": 70.94,
+      "p99": 316.63
+    },
+    "summary": {
+      "requests": 5836,
+      "errors": 0,
+      "p50": 6.85,
+      "p95": 52.26,
+      "p99": 247.81
+    },
+    "search": {
+      "requests": 2914,
+      "errors": 0,
+      "p50": 9.35,
+      "p95": 70.5,
+      "p99": 385.82
+    },
+    "create": {
+      "requests": 183,
+      "errors": 0,
+      "p50": 9.18,
+      "p95": 92.8,
+      "p99": 326.34
+    }
+  },
+  "minutes": [
+    {
+      "requests": 3534,
+      "errors": 0,
+      "p50": 10.0,
+      "p95": 74.65,
+      "p99": 237.95
+    },
+    {
+      "requests": 3597,
+      "errors": 0,
+      "p50": 10.53,
+      "p95": 46.06,
+      "p99": 115.06
+    },
+    {
+      "requests": 3515,
+      "errors": 0,
+      "p50": 10.63,
+      "p95": 78.97,
+      "p99": 211.31
+    },
+    {
+      "requests": 3359,
+      "errors": 0,
+      "p50": 11.85,
+      "p95": 150.38,
+      "p99": 510.51
+    },
+    {
+      "requests": 3364,
+      "errors": 0,
+      "p50": 15.4,
+      "p95": 110.1,
+      "p99": 324.26
+    },
+    {
+      "requests": 3596,
+      "errors": 0,
+      "p50": 9.3,
+      "p95": 48.97,
+      "p99": 128.5
+    },
+    {
+      "requests": 3541,
+      "errors": 0,
+      "p50": 8.7,
+      "p95": 42.74,
+      "p99": 361.75
+    },
+    {
+      "requests": 3534,
+      "errors": 0,
+      "p50": 8.96,
+      "p95": 44.22,
+      "p99": 330.67
+    },
+    {
+      "requests": 3255,
+      "errors": 0,
+      "p50": 8.75,
+      "p95": 202.91,
+      "p99": 820.17
+    },
+    {
+      "requests": 3681,
+      "errors": 0,
+      "p50": 8.48,
+      "p95": 22.3,
+      "p99": 54.25
+    }
+  ],
+  "profile": {
+    "list": {
+      "auth_ms": {
+        "50": 0.748,
+        "95": 8.8,
+        "99": 66.699,
+        "100": 2014.505
+      },
+      "query_and_scan_ms": {
+        "50": 5.604,
+        "95": 35.129,
+        "99": 150.694,
+        "100": 2404.185
+      },
+      "residual_ms": {
+        "50": 3.814,
+        "95": 24.645,
+        "99": 92.888,
+        "100": 917.443
+      },
+      "pool_wait_overlap": 0,
+      "slow": 143,
+      "slow_with_timer_lag": 29,
+      "slow_with_pool_wait": 0
+    },
+    "summary": {
+      "auth_ms": {
+        "50": 0.739,
+        "95": 8.163,
+        "99": 58.563,
+        "100": 1694.728
+      },
+      "query_and_scan_ms": {
+        "50": 2.751,
+        "95": 21.282,
+        "99": 102.632,
+        "100": 1383.071
+      },
+      "residual_ms": {
+        "50": 3.074,
+        "95": 19.68,
+        "99": 70.062,
+        "100": 847.7
+      },
+      "pool_wait_overlap": 0,
+      "slow": 24,
+      "slow_with_timer_lag": 4,
+      "slow_with_pool_wait": 0
+    },
+    "search": {
+      "auth_ms": {
+        "50": 0.724,
+        "95": 8.385,
+        "99": 74.283,
+        "100": 905.414
+      },
+      "query_and_scan_ms": {
+        "50": 5.218,
+        "95": 39.951,
+        "99": 220.738,
+        "100": 897.752
+      },
+      "residual_ms": {
+        "50": 3.09,
+        "95": 19.848,
+        "99": 69.97,
+        "100": 620.357
+      },
+      "pool_wait_overlap": 0,
+      "slow": 24,
+      "slow_with_timer_lag": 1,
+      "slow_with_pool_wait": 0
+    }
+  },
+  "worst": [
+    [
+      482,
+      "list",
+      3272.4,
+      true,
+      467.761,
+      2404.185,
+      0,
+      true
+    ],
+    [
+      483,
+      "list",
+      2663.7,
+      true,
+      2014.505,
+      502.518,
+      0,
+      true
+    ],
+    [
+      483,
+      "list",
+      2503.22,
+      true,
+      765.438,
+      1585.303,
+      0,
+      true
+    ],
+    [
+      244,
+      "summary",
+      2147.52,
+      true,
+      1694.728,
+      321.817,
+      0,
+      false
+    ],
+    [
+      244,
+      "summary",
+      2093.14,
+      true,
+      1266.005,
+      638.897,
+      0,
+      false
+    ],
+    [
+      483,
+      "list",
+      2091.22,
+      true,
+      1764.215,
+      199.361,
+      0,
+      true
+    ],
+    [
+      482,
+      "summary",
+      1915.93,
+      true,
+      433.147,
+      1383.071,
+      0,
+      true
+    ],
+    [
+      475,
+      "list",
+      1847.72,
+      true,
+      1474.564,
+      251.007,
+      0,
+      true
+    ],
+    [
+      483,
+      "list",
+      1842.6,
+      true,
+      342.291,
+      1411.968,
+      0,
+      true
+    ],
+    [
+      407,
+      "summary",
+      1791.03,
+      true,
+      1491.585,
+      240.398,
+      0,
+      false
+    ],
+    [
+      475,
+      "list",
+      1757.95,
+      true,
+      776.836,
+      230.738,
+      0,
+      false
+    ],
+    [
+      483,
+      "list",
+      1718.21,
+      true,
+      496.871,
+      1004.08,
+      0,
+      false
+    ],
+    [
+      483,
+      "list",
+      1676.44,
+      true,
+      159.814,
+      1248.444,
+      0,
+      true
+    ],
+    [
+      484,
+      "list",
+      1673.64,
+      true,
+      187.747,
+      1458.708,
+      0,
+      true
+    ],
+    [
+      407,
+      "summary",
+      1643.13,
+      true,
+      1421.898,
+      154.146,
+      0,
+      false
+    ]
+  ],
+  "postgres": [
+    {
+      "statement": "SELECT body-$6-$7 FROM tickets WHERE tenant=$1 AND ($2::text=$8 OR body->>$9=$2) AND ($3::",
+      "calls": 28957,
+      "mean_ms": 9.402,
+      "max_ms": 1044.867,
+      "shared_blks_hit": 3729511,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "SELECT body->>$2, (body->>$3)::bigint / $4, count(*) FROM tickets WHERE tenant=$1 GROUP BY",
+      "calls": 5836,
+      "mean_ms": 4.821,
+      "max_ms": 734.79,
+      "shared_blks_hit": 1219691,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "SELECT subject FROM sessions WHERE id=$1 AND expires>now()",
+      "calls": 34976,
+      "mean_ms": 0.084,
+      "max_ms": 220.678,
+      "shared_blks_hit": 69952,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "SELECT body FROM tickets WHERE body->>$2=$3 AND (body->>$4)::bigint <= $1 ORDER BY (body->",
+      "calls": 6827,
+      "mean_ms": 0.041,
+      "max_ms": 16.4,
+      "shared_blks_hit": 8080,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "INSERT INTO events(tenant,ticket,message,status) VALUES($1,$2,$3,$4)",
+      "calls": 366,
+      "mean_ms": 0.727,
+      "max_ms": 38.503,
+      "shared_blks_hit": 5822,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "UPDATE tickets SET body=$1 WHERE id=$2 AND tenant=$3",
+      "calls": 366,
+      "mean_ms": 0.675,
+      "max_ms": 31.271,
+      "shared_blks_hit": 6282,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "BEGIN READ WRITE",
+      "calls": 7602,
+      "mean_ms": 0.029,
+      "max_ms": 11.367,
+      "shared_blks_hit": 0,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "INSERT INTO tickets(tenant,request_key,body) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETUR",
+      "calls": 183,
+      "mean_ms": 1.149,
+      "max_ms": 39.868,
+      "shared_blks_hit": 3192,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "SELECT id,payload FROM outbox WHERE sent IS NULL AND retries<$1 AND due<=now() ORDER BY du",
+      "calls": 592,
+      "mean_ms": 0.191,
+      "max_ms": 93.185,
+      "shared_blks_hit": 592,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "ROLLBACK",
+      "calls": 7236,
+      "mean_ms": 0.002,
+      "max_ms": 0.483,
+      "shared_blks_hit": 0,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "SELECT body FROM rules WHERE tenant=$1",
+      "calls": 183,
+      "mean_ms": 0.009,
+      "max_ms": 0.221,
+      "shared_blks_hit": 366,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    },
+    {
+      "statement": "DELETE FROM sessions WHERE expires<now()",
+      "calls": 10,
+      "mean_ms": 0.12,
+      "max_ms": 0.564,
+      "shared_blks_hit": 10,
+      "shared_blks_read": 0,
+      "temp_blks_written": 0
+    }
+  ]
+}

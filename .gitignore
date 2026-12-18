@@ -1,0 +1,15 @@
+go/
+go.zip
+.cache/
+.deps/
+.py/
+node_modules/
+dist/
+__pycache__/
+*.exe
+*.wasm
+tickets.*
+.env
+.env.*
+*.pem
+*.key

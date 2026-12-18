@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: OpsPilot
+  version: 0.1.0
+servers:
+  - url: http://127.0.0.1:8090
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+    workspace:
+      type: http
+      scheme: bearer
+paths:
+  /api/summary:
+    get:
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '200': {description: Tenant status counts and recent UTC daily counts}
+  /api/mode:
+    get:
+      responses:
+        '200': {description: JSON booleans sso and signedIn}
+  /api/logout:
+    post:
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '204': {description: Current local or OIDC session revoked}
+  /auth/login:
+    get:
+      responses:
+        '302': {description: Redirect to configured OIDC issuer}
+  /auth/callback:
+    get:
+      responses:
+        '303': {description: Session established}
+        '403': {description: Invalid state or identity}
+  /api/session:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Key]
+              properties:
+                Key: {type: string, writeOnly: true}
+      responses:
+        '200': {description: JSON string containing a 30-minute bearer JWT}
+        '401': {description: Invalid access key}
+  /api/rule:
+    get:
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '200': {description: Current tenant rule}
+    post:
+      security: [{workspace: []}, {sessionCookie: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Nodes:
+                  type: array
+                  maxItems: 32
+                  items:
+                    type: object
+                    required: [ID, Kind, After]
+                    properties:
+                      ID: {type: string}
+                      Kind: {type: string, enum: [Match, Except, Assign, Escalate, Join]}
+                      Value: {type: string}
+                      After: {type: array, items: {type: string}}
+                      X: {type: number}
+                      Y: {type: number}
+                Match: {type: string, enum: ['', Billing, Access, Technical, General, High, Medium]}
+                Owner: {type: string, maxLength: 100}
+                Delay: {type: integer, minimum: 0, maximum: 86400}
+                Escalate: {type: boolean}
+      responses:
+        '200': {description: Rule saved}
+        '403': {description: Admin required}
+  /api/notifications:
+    get:
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '200': {description: Most recent 50 tenant events for attention}
+  /hooks/payment:
+    post:
+      parameters:
+        - {name: X-Timestamp, in: header, required: true, schema: {type: integer}}
+        - {name: X-Signature, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Event, Customer, Subject, Cents]
+              properties:
+                Event: {type: string}
+                Customer: {type: string}
+                Subject: {type: string}
+                Cents: {type: integer, minimum: 1}
+      responses:
+        '200': {description: Acme simulated refund ticket ID}
+        '401': {description: Invalid signature or timestamp}
+  /health:
+    get:
+      responses:
+        '200': {description: Database reachable}
+  /api/tickets:
+    get:
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 256}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0}}
+        - {name: id, in: query, schema: {type: integer, minimum: 1}}
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '200':
+          description: Up to 100 workspace tickets in descending ID order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ID: {type: integer}
+                    Customer: {type: string}
+                    Subject: {type: string}
+                    Status: {type: string}
+                    History: {type: array, items: {type: string}}
+        '401': {description: Unknown access key}
+    post:
+      security: [{workspace: []}, {sessionCookie: []}]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Required on creation
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Action]
+              properties:
+                Action:
+                  type: string
+                  enum: [create, assign, start, resolve, escalate, retry, approve, reject]
+                Customer: {type: string}
+                Subject: {type: string}
+                ID: {type: integer}
+                Owner: {type: string}
+                Cents: {type: integer, minimum: 0, maximum: 10000000}
+      responses:
+        '200':
+          description: Ticket ID
+          content:
+            application/json:
+              schema: {type: integer}
+        '400': {description: Invalid input}
+        '401': {description: Unknown access key}
+        '404': {description: Unknown ticket}
+        '409': {description: Conflict or unavailable action}
+        '503': {description: Storage unavailable}
+
+
+

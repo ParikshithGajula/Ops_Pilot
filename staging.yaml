@@ -1,0 +1,83 @@
+name: opspilot_e2e
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: fixture-only
+    command: ["postgres","-c","shared_preload_libraries=pg_stat_statements","-c","track_io_timing=on"]
+    tmpfs: [/var/lib/postgresql/data]
+    volumes: ["./staging/init.sql:/docker-entrypoint-initdb.d/roles.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h localhost -U postgres"]
+      interval: 2s
+      retries: 30
+  fixture:
+    build: {context: ., dockerfile: staging/Dockerfile}
+    environment:
+      NOTIFY_SECRET: &notify local-fixture-notification-secret-01234
+    volumes: ["certs:/certs"]
+    networks:
+      default: {aliases: [issuer.test]}
+    ports: ["127.0.0.1:9443:9443"]
+  migrate:
+    build: .
+    environment: &settings
+      MODE: production
+      ADDR: ":8080"
+      MIGRATE_ONLY: "yes"
+      DATABASE_URL: postgres://postgres:fixture-only@db/postgres?sslmode=disable
+      JWT_SECRET: local-fixture-authentication-key-123456
+      WEBHOOK_SECRET: local-fixture-payment-key-0123456789
+    depends_on:
+      db: {condition: service_healthy}
+  seed:
+    build: {context: ., dockerfile: Dockerfile.ai}
+    command: ["python","-c","import ai; ai.init()"]
+    environment:
+      DATABASE_URL: postgres://postgres:fixture-only@db/postgres
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  grants:
+    image: pgvector/pgvector:pg16
+    environment: {PGPASSWORD: fixture-only}
+    command: ["psql","-h","db","-U","postgres","-v","ON_ERROR_STOP=1","-f","/grants.sql"]
+    volumes: ["./staging/grants.sql:/grants.sql:ro"]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  ai:
+    build: {context: ., dockerfile: Dockerfile.ai}
+    environment:
+      DATABASE_URL: postgres://ops_ai:fixture-local-ai@db/postgres
+      READ_ONLY: "yes"
+    depends_on:
+      grants: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 3s
+      retries: 30
+  secure:
+    build: .
+    environment:
+      <<: *settings
+      MIGRATE_ONLY: "no"
+      DATABASE_URL: postgres://ops_app:fixture-local-app@db/postgres?sslmode=disable
+      PROFILE_LATENCY: "yes"
+      SSL_CERT_FILE: /certs/test.pem
+      OIDC_ISSUER: https://issuer.test:9443
+      OIDC_CLIENT_ID: staging
+      OIDC_CLIENT_SECRET: test-only
+      OIDC_MEMBERS: '{"fixture":"Acme/admin"}'
+      PUBLIC_URL: https://localhost:9443
+      AI_URL: http://ai:8000
+      NOTIFY_URL: https://issuer.test:9443/receive
+      NOTIFY_SECRET: *notify
+    volumes: ["certs:/certs:ro"]
+    depends_on:
+      fixture: {condition: service_started}
+      ai: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","./pilot","check"]
+      interval: 3s
+      retries: 20
+volumes:
+  certs: {}

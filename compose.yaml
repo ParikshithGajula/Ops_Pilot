@@ -1,0 +1,103 @@
+name: opspilot_v2
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run python setup.py}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres"]
+      interval: 3s
+      retries: 30
+  migrate:
+    build: .
+    environment:
+      MODE: production
+      MIGRATE_ONLY: "yes"
+      JWT_SECRET: ${JWT_SECRET:?}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?}
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db/postgres?sslmode=disable
+    depends_on:
+      db: {condition: service_healthy}
+  seed:
+    build: {context: ., dockerfile: Dockerfile.ai}
+    command: ["python","-c","import ai; ai.init()"]
+    environment:
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db/postgres
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  grants:
+    image: pgvector/pgvector:pg16
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run python setup.py}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?run python setup.py}
+    command: ["psql","-h","db","-U","postgres","-f","/roles.sql"]
+    volumes: ["./roles.sql:/roles.sql:ro"]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru --save ""
+  ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.ai
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://ops_ai:${AI_DB_PASSWORD}@db/postgres
+      READ_ONLY: "yes"
+      REDIS_URL: redis://redis
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DRAFT_MODEL: ${DRAFT_MODEL:-gpt-4.1-mini}
+    depends_on:
+      grants: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 5s
+      retries: 30
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADDR: ":8080"
+      DATABASE_URL: postgres://ops_app:${APP_DB_PASSWORD}@db/postgres?sslmode=disable
+      METRICS_ADDR: ":9100"
+      SKIP_MIGRATIONS: "yes"
+      AI_URL: http://ai:8000
+      JWT_SECRET: ${JWT_SECRET:?}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?}
+      OPS_KEYS: '{"${ADMIN_KEY:?}":"Acme/admin","${AGENT_KEY:?}":"Acme/agent","${NORTH_KEY:?}":"North/admin"}'
+    ports: ["127.0.0.1:8090:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","./pilot","check"]
+      interval: 5s
+      retries: 15
+  load:
+    image: grafana/k6:0.57.0
+    profiles: [test]
+    environment:
+      AGENT_KEY: ${AGENT_KEY:?}
+    volumes: ["./load.js:/load.js:ro"]
+    command: run --quiet /load.js
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro","./alerts.yml:/etc/prometheus/alerts.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+    volumes: ["./datasource.yaml:/etc/grafana/provisioning/datasources/ops.yaml:ro","./dashboards.yaml:/etc/grafana/provisioning/dashboards/ops.yaml:ro","./dashboard.json:/var/lib/grafana/dashboards/ops.json:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  data: {}
+
+

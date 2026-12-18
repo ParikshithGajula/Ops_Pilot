@@ -1,0 +1,3 @@
+﻿const fs=require('fs')
+require('esbuild-wasm').buildSync({entryPoints:['main.tsx'],bundle:true,minify:true,outdir:'dist'})
+fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('/main.tsx','/main.js').replace('</head>','<link rel="stylesheet" href="/main.css"></head>'))
