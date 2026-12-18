@@ -31,6 +31,7 @@ try:
         click("Create ticket")
         expect(page.locator(".dialog")).to_contain_text("Assign Billing desk",timeout=30000)
         expect(page.locator(".dialog")).to_contain_text("Escalated")
+        expect(page.locator(".dialog select")).to_have_value("Billing desk")
         browser.close()
     rule=call("/api/rule",token=admin)
     rule["Nodes"][0]["After"]=[rule["Nodes"][-1]["ID"]]

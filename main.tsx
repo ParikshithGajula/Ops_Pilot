@@ -611,7 +611,7 @@ export default function App({ demo = false }: { demo?: boolean }) {
                         send("assign", { Owner: e.target.value })
                       }
                     >
-                      {["Unassigned", "Alex Kim", "Sam Rivera"].map((s) => (
+                      {[...new Set([t.Owner, "Unassigned", "Alex Kim", "Sam Rivera"])].map((s) => (
                         <option key={s}>{s}</option>
                       ))}
                     </select>
@@ -673,3 +673,4 @@ export default function App({ demo = false }: { demo?: boolean }) {
 }
 if (!document.getElementById("root")?.hasAttribute("data-preview"))
   createRoot(document.getElementById("root")!).render(<App />);
+
