@@ -257,6 +257,7 @@ export default function Designer({ auth }: { auth: string }) {
         Join requires every incoming branch. Other steps accept any active
         input. Refunds always require admin approval.
       </p>
+      <Recurring auth={auth} />
       <details>
         <summary>Recent notifications ({notes.length})</summary>
         {notes.map((n, i) => (
@@ -264,5 +265,90 @@ export default function Designer({ auth }: { auth: string }) {
         ))}
       </details>
     </article>
+  );
+}
+
+function Recurring({ auth }: { auth: string }) {
+  const [form, set] = useState({ Subject: "", Minutes: 0, Next: 0 });
+  const [message, notify] = useState("");
+  const [ready, loaded] = useState(false);
+  const headers = { Authorization: "Bearer " + auth };
+  useEffect(() => {
+    fetch("/api/schedule", { headers })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then((x) => {
+        set(x);
+        loaded(true);
+      })
+      .catch(() => notify("Could not load schedule"));
+  }, [auth]);
+  async function save(Minutes: number) {
+    try {
+      const r = await fetch("/api/schedule", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ Subject: form.Subject, Minutes }),
+      });
+      if (!r.ok) {
+        notify(await r.text());
+        return;
+      }
+      set(await r.json());
+      notify(Minutes ? "Schedule enabled" : "Schedule paused");
+    } catch {
+      notify("Could not save schedule");
+    }
+  }
+  return (
+    <details className="repeat">
+      <summary>Recurring workflow · {form.Next ? "Active" : "Paused"}</summary>
+      <p>
+        Automatically create a review ticket using the published workflow.
+        Saving resets the next run.
+      </p>
+      <form
+        className="tools"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save(form.Minutes || 60);
+        }}
+      >
+        <label>
+          Review subject{" "}
+          <input
+            required
+            maxLength={200}
+            value={form.Subject}
+            onChange={(e) => set({ ...form, Subject: e.target.value })}
+          />
+        </label>
+        <label>
+          Every (minutes){" "}
+          <input
+            type="number"
+            min={1}
+            max={43200}
+            required
+            value={form.Minutes || 60}
+            onChange={(e) => set({ ...form, Minutes: Number(e.target.value) })}
+          />
+        </label>
+        <button disabled={!ready}>Save schedule</button>
+        {!!form.Next && (
+          <button type="button" onClick={() => save(0)}>
+            Pause schedule
+          </button>
+        )}
+        <output>{message}</output>
+      </form>
+      {!!form.Next && (
+        <p>
+          Next run at save time · {new Date(form.Next * 1000).toLocaleString()}
+        </p>
+      )}
+    </details>
   );
 }

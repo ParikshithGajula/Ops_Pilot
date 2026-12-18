@@ -477,3 +477,17 @@ blockquote {
   width: 14px;
   height: 14px;
 }
+
+.designer details {
+  padding: 13px 0;
+  border-top: 1px solid #e6ebed;
+}
+.designer summary {
+  cursor: pointer;
+  color: #195c54;
+  font-weight: 600;
+}
+.repeat .tools input:not([type="number"]) {
+  max-width: 250px;
+  width: 220px;
+}

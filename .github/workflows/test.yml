@@ -19,6 +19,7 @@ jobs:
       - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install --with-deps chromium
       - run: python3 browser_test.py
       - run: python3 dag_test.py
+      - run: python3 schedule_test.py
       - run: python3 verify.py
       - run: docker compose run --rm load
       - run: docker compose -f staging.yaml up -d --build --wait
@@ -30,6 +31,7 @@ jobs:
         run: docker compose -f staging.yaml down
       - if: always()
         run: docker compose --profile monitoring down
+
 
 
 
