@@ -491,3 +491,18 @@ blockquote {
   max-width: 250px;
   width: 220px;
 }
+
+.preview {
+  font-size: 13px;
+  background: #dff6ef;
+  color: #125d50;
+  padding: 10px 3%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preview a {
+  color: inherit;
+  font-weight: 600;
+}

@@ -43,9 +43,11 @@ type T = {
 const pages = ["Overview", "Tickets", "Workflows", "Approvals", "Incidents"];
 const icons = [LayoutDashboard, Inbox, Workflow, ShieldCheck, Activity];
 const colors = ["#19b99e", "#7275e7", "#f3ae46", "#ef756c"];
-function App() {
+export default function App({ demo = false }: { demo?: boolean }) {
   const [token, setToken] = useState(""),
-    [key, setKey] = useState(sessionStorage.getItem("session") || ""),
+    [key, setKey] = useState(
+      demo ? "local-preview" : sessionStorage.getItem("session") || "",
+    ),
     [data, set] = useState<T[]>([]),
     [page, P] = useState(0),
     [q, Q] = useState(""),
@@ -81,6 +83,10 @@ function App() {
       .catch(() => E("Unable to connect"));
   }, []);
   async function signout() {
+    if (demo) {
+      location.reload();
+      return;
+    }
     const r = await fetch("/api/logout", { method: "POST", headers });
     if (!r.ok) {
       E("Logout failed");
@@ -260,7 +266,7 @@ function App() {
         <footer>
           <button onClick={signout}>
             <KeyRound />
-            Sign out
+            {demo ? "Reset demo" : "Sign out"}
           </button>
           <hr />
           <strong>{data[0]?.Tenant || "OpsPilot"} workspace</strong>
@@ -276,6 +282,15 @@ function App() {
             OP
           </button>
         </header>
+        {demo && (
+          <div className="preview">
+            Interactive demo · Simulated data and routing · Changes reset on
+            reload{" "}
+            <a href="https://github.com/ParikshithGajula/Ops_Pilot">
+              View code ↗
+            </a>
+          </div>
+        )}
         <section>
           <div className="row">
             <h1>{page ? pages[page] : "Operations overview"}</h1>
@@ -395,7 +410,7 @@ function App() {
               </div>
             </>
           )}
-          {page === 2 && <Designer auth={key} />}
+          {page === 2 && <Designer auth={key} demo={demo} />}
           <article className="table">
             <div className="row">
               <h3>
@@ -656,6 +671,5 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
-
-
+if (!document.getElementById("root")?.hasAttribute("data-preview"))
+  createRoot(document.getElementById("root")!).render(<App />);

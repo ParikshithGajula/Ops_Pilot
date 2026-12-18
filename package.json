@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "tsc --noEmit --jsx react-jsx --module preserve --target es2022 --skipLibCheck --types vite/client main.tsx",
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "demo": "npm test -- portfolio/index.tsx && node portfolio/build.cjs"
   },
   "keywords": [],
   "author": "",

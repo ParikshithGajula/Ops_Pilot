@@ -13,3 +13,4 @@ tickets.*
 .env.*
 *.pem
 *.key
+dist-demo/

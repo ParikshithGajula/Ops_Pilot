@@ -47,7 +47,13 @@ function node(s: Step): Node {
     data: { kind: s.Kind, value: s.Value, label: s.Kind + " " + s.Value },
   };
 }
-export default function Designer({ auth }: { auth: string }) {
+export default function Designer({
+  auth,
+  demo,
+}: {
+  auth: string;
+  demo?: boolean;
+}) {
   const [nodes, N, changeN] = useNodesState<Node>([root]),
     [edges, F, changeF] = useEdgesState<Edge>([]);
   const [id, I] = useState("start"),
@@ -187,16 +193,18 @@ export default function Designer({ auth }: { auth: string }) {
             + {k}
           </button>
         ))}
-        <label>
-          Delay (s){" "}
-          <input
-            type="number"
-            min="0"
-            max="86400"
-            value={delay}
-            onChange={(e) => D(+e.target.value)}
-          />
-        </label>
+        {!demo && (
+          <label>
+            Delay (s){" "}
+            <input
+              type="number"
+              min="0"
+              max="86400"
+              value={delay}
+              onChange={(e) => D(+e.target.value)}
+            />
+          </label>
+        )}
       </div>
       <div style={{ height: 350, background: "#f6faf9" }}>
         <ReactFlow
@@ -257,7 +265,7 @@ export default function Designer({ auth }: { auth: string }) {
         Join requires every incoming branch. Other steps accept any active
         input. Refunds always require admin approval.
       </p>
-      <Recurring auth={auth} />
+      {!demo && <Recurring auth={auth} />}
       <details>
         <summary>Recent notifications ({notes.length})</summary>
         {notes.map((n, i) => (
