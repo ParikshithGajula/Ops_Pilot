@@ -1,0 +1,124 @@
+[Access]
+My magic link expires before I can open it
+I changed phones and lost my authenticator codes
+Locked out after three incorrect attempts
+We need to transfer workspace ownership to my colleague
+Why am I unable to sign in through Okta?
+Please revoke an old contractor's access
+I can see the project but cannot edit its settings
+Invite for our new analyst never arrived
+Account disabled after moving to a different domain
+Two factor prompt keeps repeating at login
+Reset email went to a mailbox we no longer control
+Changing my password says the current one is invalid
+Our admin left and nobody can add members
+How do I grant read-only permission to a partner?
+My SSO session has been revoked
+Team member gets forbidden when opening a private report
+I accidentally removed myself from the organisation
+The emailed verification code is always rejected
+Need recovery codes for my account
+My login works on mobile only
+Google sign-in created a second profile
+I forgot which address I registered with
+It says the invitation has already been accepted
+New hire cannot join our team space
+Why does it ask me to authenticate every hour?
+Our finance team needs access to invoices
+I'm signed in but can't switch workspaces
+Need to restore admin rights after a merger
+Passwordless authentication stopped accepting my key
+My profile is suspended and I need it reinstated
+[Billing]
+The most recent invoice has our old company name
+Why did my credit card get billed twice?
+Please reverse the renewal from last night
+I paid by bank transfer but the balance is unchanged
+Can you refund the unused months of our plan?
+Need a copy of my March receipt
+Trial ended early and money was taken from my account
+My payment keeps getting declined
+There is an unexpected fee on my statement
+Our VAT number is missing from the bill
+Please cancel the recurring subscription
+The checkout says my debit card has expired
+Why did the monthly price go up?
+I still haven't received the promised credit
+Two identical transactions show up for one order
+Can we pay in euros instead of dollars?
+I need the tax breakdown for our last purchase
+Upgrade charged for seats we didn't add
+Coupon wasn't applied at checkout
+How do I change the billing contact?
+Renewal went through after cancellation
+When will my refund reach the bank?
+Direct debit bounced and I want to retry
+Do you offer a discount for annual payment?
+I was charged even though my account was suspended
+The pro plan amount doesn't match the quote
+Please move our account to purchase order terms
+Our invoice is marked overdue despite successful payment
+The total on my card statement is wrong
+We need to remove a saved payment method
+[Technical]
+Webhook retries have all returned HTTP 503
+The dashboard stays blank on Safari
+Bulk import freezes at ninety percent
+CSV download fails with a gateway timeout
+Your server is down in our region
+API calls have been slow since yesterday
+The desktop app crashes when I open a report
+Uploaded images are corrupted on mobile
+The integration stopped syncing overnight
+All callback requests are returning 500
+Search returns no results for existing items
+The status page says healthy but our endpoint is unreachable
+The new release broke pagination
+Reports display NaN instead of totals
+We receive every webhook event twice
+There is a memory leak in the desktop client
+PDF attachments fail to render
+My browser shows an endless loading spinner
+Scheduled exports have stopped running
+The Android app closes as soon as it launches
+A timeout interrupts large uploads
+Cannot save a form due to an internal server error
+Our API returns a malformed JSON response
+Every page displays a network error today
+Chart labels disappear after zooming
+Customer records are duplicated after sync
+The checkout screen crashes before I enter payment details
+An outage is blocking our entire support team
+Notifications arrive several hours late
+The date filter ignores our selected timezone
+[General]
+Can I download a report as a spreadsheet?
+How do I create my first project?
+Do you have a mobile app for Android?
+Where can I find the onboarding videos?
+Please add dark mode in a future update
+What are your support hours on weekends?
+How do I change the dashboard language?
+Can we group tickets using custom tags?
+I would like a walkthrough of the product
+Do you have a public roadmap?
+Can the weekly digest be turned off?
+Where do I set the default timezone?
+How do I export only selected records?
+Is there a training course for our new team?
+I'd love to suggest a keyboard shortcut
+What integrations are available for our help desk?
+Can we book a product demo next week?
+Is there a way to customise the logo?
+How do I archive a completed task?
+Where can I read the API documentation?
+Are there templates for monthly reports?
+What is the maximum size of a file upload?
+Can we get a list of supported languages?
+How do I set up a custom notification rule?
+Does your product support offline use?
+How long do you keep closed tickets?
+Do you plan to support PDF exports?
+What does the blue badge next to my name mean?
+Can you explain the difference between tags and folders?
+Where are the release notes for the latest version?
