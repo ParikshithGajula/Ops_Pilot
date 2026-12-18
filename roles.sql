@@ -7,7 +7,7 @@ SELECT 'CREATE ROLE ops_ai LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE r
 ALTER ROLE ops_app PASSWORD :'apppw';
 ALTER ROLE ops_ai PASSWORD :'aipw';
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT SELECT,INSERT,UPDATE ON tickets,rules,outbox TO ops_app;
+GRANT SELECT,INSERT,UPDATE ON tickets,rules,outbox,schedules TO ops_app;
 GRANT SELECT,INSERT ON events TO ops_app;
 GRANT SELECT,INSERT,DELETE ON sessions TO ops_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ops_app;

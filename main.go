@@ -132,7 +132,7 @@ func api(w http.ResponseWriter, r *http.Request) {
 	var raw []byte
 	if x.Action == "create" {
 		key := r.Header.Get("Idempotency-Key")
-		if (role != "hook" && strings.HasPrefix(key, "hook:")) || key == "" || len(key) > 128 || strings.TrimSpace(x.Subject) == "" || len(x.Subject) > 4000 || strings.TrimSpace(x.Customer) == "" || len(x.Customer) > 200 || x.Cents < 0 || x.Cents > 10000000 {
+		if strings.HasPrefix(key, "schedule:") || (role != "hook" && strings.HasPrefix(key, "hook:")) || key == "" || len(key) > 128 || strings.TrimSpace(x.Subject) == "" || len(x.Subject) > 4000 || strings.TrimSpace(x.Customer) == "" || len(x.Customer) > 200 || x.Cents < 0 || x.Cents > 10000000 {
 			http.Error(w, "Invalid ticket", 400)
 			return
 		}
@@ -353,6 +353,8 @@ func main() {
 	http.HandleFunc("/api/tickets", api)
 	http.HandleFunc("GET /api/summary", summary)
 	go background(ctx)
+	go scheduler(ctx)
+	http.HandleFunc("/api/schedule", schedule)
 	if production {
 		if e = setupSSO(ctx); e != nil {
 			log.Fatal(e)

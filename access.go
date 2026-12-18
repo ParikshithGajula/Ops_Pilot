@@ -18,6 +18,8 @@ import (
 )
 
 const schema = `
+CREATE TABLE IF NOT EXISTS schedules(tenant text PRIMARY KEY,subject text NOT NULL,minutes int NOT NULL CHECK(minutes BETWEEN 0 AND 43200),due bigint NOT NULL);
+CREATE INDEX IF NOT EXISTS scheduled_due ON schedules(due) WHERE minutes>0;
 CREATE TABLE IF NOT EXISTS sessions(id text primary key,subject text NOT NULL,expires timestamptz NOT NULL);
 CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);
 CREATE TABLE IF NOT EXISTS outbox(id bigserial primary key,payload jsonb not null,retries int default 0,due timestamptz default now(),sent timestamptz);
@@ -192,3 +194,4 @@ func notifications(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(out)
 	}
 }
+

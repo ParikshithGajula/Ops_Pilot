@@ -51,6 +51,26 @@ paths:
       responses:
         '200': {description: JSON string containing a 30-minute bearer JWT}
         '401': {description: Invalid access key}
+  /api/schedule:
+    get:
+      security: [{workspace: []}, {sessionCookie: []}]
+      responses:
+        '200': {description: Workspace schedule with Next in Unix seconds}
+    post:
+      security: [{workspace: []}, {sessionCookie: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Subject, Minutes]
+              properties:
+                Subject: {type: string, maxLength: 200}
+                Minutes: {type: integer, minimum: 0, maximum: 43200, description: Zero pauses the schedule}
+      responses:
+        '200': {description: Updated schedule}
+        '403': {description: Admin required}
   /api/rule:
     get:
       security: [{workspace: []}, {sessionCookie: []}]
@@ -172,6 +192,7 @@ paths:
         '404': {description: Unknown ticket}
         '409': {description: Conflict or unavailable action}
         '503': {description: Storage unavailable}
+
 
 
 
