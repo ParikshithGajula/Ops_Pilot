@@ -4,16 +4,19 @@ permissions:
   contents: read
 jobs:
   integration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - run: python3 setup.py
       - run: docker compose --profile monitoring up --build --wait
       - run: python3 controls_test.py
       - run: python3 smoke.py
       - run: docker compose exec -T ai python - < test_ai.py
-      - run: pip install playwright==1.58.0 && python3 -m playwright install --with-deps chromium
+      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install --with-deps chromium
       - run: python3 browser_test.py
       - run: python3 dag_test.py
       - run: python3 verify.py
@@ -27,5 +30,6 @@ jobs:
         run: docker compose -f staging.yaml down
       - if: always()
         run: docker compose --profile monitoring down
+
 
 
