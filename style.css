@@ -502,7 +502,10 @@ blockquote {
   gap: 12px;
   flex-wrap: wrap;
 }
-.preview a {
+.preview button {
+  background: transparent;
+  padding: 0;
+  text-decoration: underline;
   color: inherit;
   font-weight: 600;
 }

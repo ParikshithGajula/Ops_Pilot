@@ -233,6 +233,9 @@ export default function App({ demo = false }: { demo?: boolean }) {
     return d;
   });
   let volumes = dates.map((d) => stats.days[d.toISOString().slice(0, 10)] || 0);
+  const example = demo && page === 0
+    ? data.find((ticket) => ticket.Status === "Approval" && ticket.Cents === 4900)
+    : undefined;
   let filtered = data;
   let due = (x: T) =>
     Math.ceil(
@@ -284,11 +287,10 @@ export default function App({ demo = false }: { demo?: boolean }) {
         </header>
         {demo && (
           <div className="preview">
-            Interactive demo · Simulated data and routing · Changes reset on
-            reload{" "}
-            <a href="https://github.com/ParikshithGajula/Ops_Pilot">
-              View code ↗
-            </a>
+            <span>Sample tickets and simulated routing. Refresh to reset.</span>
+            {example && (
+              <button onClick={() => M(example.ID)}>Review a $49 refund</button>
+            )}
           </div>
         )}
         <section>
