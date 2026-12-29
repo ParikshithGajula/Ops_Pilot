@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 def read(label):
-    return json.loads(Path("soak-"+label+".json").read_text())
+    return json.loads(Path("tests/results/soak-"+label+".json").read_text())
 
 a,b = read("before"),read("after")
 assert (a["seconds"],a["clients"]) == (b["seconds"],b["clients"])

@@ -23,6 +23,6 @@ docker compose up -d --build --wait
 
 Open [localhost:8090](http://127.0.0.1:8090) and sign in with the `ADMIN_KEY` value from `.env`. Use sample data only.
 
-The local app uses React, Go, PostgreSQL and a Python classifier. The [technical guide](GUIDE.md) covers the routing logic, tests and optional services.
+The local app uses React, Go, PostgreSQL and a Python classifier. The [technical guide](docs/GUIDE.md) covers the routing logic, tests and optional services.
 
 Built with AI coding assistance.

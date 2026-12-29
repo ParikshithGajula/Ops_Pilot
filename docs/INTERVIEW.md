@@ -11,22 +11,22 @@ OpsPilot handles a support request from intake through resolution. A duplicate p
 1. Open the [browser preview](https://parikshithgajula.github.io/Ops_Pilot/). Explain that the browser simulates the backend. For a technical interview, run the Docker stack instead.
 2. In Workflows, select the Assign step on the Billing branch. Change the owner and publish. In a fresh local workspace, add Match → Billing, then Assign before publishing.
 3. Create a ticket for a duplicate charge with a simulated $49 refund. Inspect owner, trace and proposed reply. Explain why the approval condition is outside the graph.
-4. Approve once, inspect the timeline and find the resolved ticket by customer. Show the concurrent-create and unauthorized-approval tests in [smoke.py](../smoke.py).
-5. Open [the paired benchmark](../LATENCY.md) and explain what changed, what was measured and what remains uncertain.
+4. Approve once, inspect the timeline and find the resolved ticket by customer. Show the concurrent-create and unauthorized-approval tests in [tests/smoke.py](../tests/smoke.py).
+5. Open [the paired benchmark](LATENCY.md) and explain what changed, what was measured and what remains uncertain.
 
 ## Questions worth practicing
 
 ### Can you derive the graph algorithm?
 
-[engine.go](../engine.go) checks for duplicate names, builds ready batches using a completed set, and rejects the graph when no new node is ready. It plans the entire graph before invoking a step. A diamond A → B and C → D runs A, then B and C concurrently, then D. Draw both edges into D. A missing predecessor and a cycle both prevent progress. The repeated scan is bounded by O(V × (V + E)) in the worst case. A queue of zero-indegree nodes plus adjacency lists would reduce planning to O(V + E). The editor caps routing at 32 steps.
+[backend/engine.go](../backend/engine.go) checks for duplicate names, builds ready batches using a completed set, and rejects the graph when no new node is ready. It plans the entire graph before invoking a step. A diamond A → B and C → D runs A, then B and C concurrently, then D. Draw both edges into D. A missing predecessor and a cycle both prevent progress. The repeated scan is bounded by O(V × (V + E)) in the worst case. A queue of zero-indegree nodes plus adjacency lists would reduce planning to O(V + E). The editor caps routing at 32 steps.
 
 ### How does parallel execution avoid conflicting assignments?
 
-In [graph.go](../graph.go) every node writes its own active flag and reads only earlier levels. A wait group forms the barrier. A Join needs all parents active. Other nodes need at least one active parent. Effects apply afterward in stable batch order. Later assignments win. An earlier slow sibling can delay an unrelated dependent because this executor waits for the entire batch.
+In [backend/graph.go](../backend/graph.go) every node writes its own active flag and reads only earlier levels. A wait group forms the barrier. A Join needs all parents active. Other nodes need at least one active parent. Effects apply afterward in stable batch order. Later assignments win. An earlier slow sibling can delay an unrelated dependent because this executor waits for the entire batch.
 
 ### What happens if a worker dies?
 
-In [main.go](../main.go), a worker begins a transaction, claims a due row with FOR UPDATE SKIP LOCKED, processes it, stores the updated ticket and event, and commits. A lost DB connection rolls the transaction back, making the row eligible again. Inference may repeat. Holding a transaction during inference consumes a connection and can block updates to that ticket. A lease plus a versioned completion check is an alternative worth describing.
+In [backend/main.go](../backend/main.go), a worker begins a transaction, claims a due row with FOR UPDATE SKIP LOCKED, processes it, stores the updated ticket and event, and commits. A lost DB connection rolls the transaction back, making the row eligible again. Inference may repeat. Holding a transaction during inference consumes a connection and can block updates to that ticket. A lease plus a versioned completion check is an alternative worth describing.
 
 ### Can a payment be processed twice?
 
@@ -34,7 +34,7 @@ The unique tenant and request-key constraint prevents duplicate ticket creation.
 
 ### How do notifications survive a crash?
 
-The outbox insert and ticket update share one transaction. [delivery.go](../delivery.go) retries failed HTTPS deliveries. A crash between receipt and marking the row sent can cause another delivery. The receiver must deduplicate the event ID. This is at-least-once delivery with bounded retries.
+The outbox insert and ticket update share one transaction. [backend/delivery.go](../backend/delivery.go) retries failed HTTPS deliveries. A crash between receipt and marking the row sent can cause another delivery. The receiver must deduplicate the event ID. This is at-least-once delivery with bounded retries.
 
 ### Why use PostgreSQL and Redis?
 
@@ -42,7 +42,7 @@ PostgreSQL provides durable jobs, state transitions and tenant-scoped uniqueness
 
 ### How does recurrence work?
 
-[schedule.go](../schedule.go) uses one interval per tenant. A due row is locked. The scheduler advances it to the next future slot and creates one review ticket in the same transaction. Ten missed intervals produce one catch-up ticket. The slot timestamp belongs to the idempotency key. A schedule is interval-based, without calendar or timezone semantics.
+[backend/schedule.go](../backend/schedule.go) uses one interval per tenant. A due row is locked. The scheduler advances it to the next future slot and creates one review ticket in the same transaction. Ten missed intervals produce one catch-up ticket. The slot timestamp belongs to the idempotency key. A schedule is interval-based, without calendar or timezone semantics.
 
 ### Why use a small classifier?
 

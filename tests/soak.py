@@ -76,7 +76,7 @@ def stats(rows):
 diagnose=opts.label=="check"
 if diagnose:
     import threading
-    guest=subprocess.Popen(["docker","compose","-f","staging.yaml","exec","-T","ai","python","-u","-c",Path("probe_guest.py").read_text()],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+    guest=subprocess.Popen(["docker","compose","-f","staging.yaml","exec","-T","ai","python","-u","-c",Path(__file__).with_name("probe_guest.py").read_text()],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     assert guest.stdout.readline().strip()=="ready"
     sent=time.time()
     guest.stdin.write(str(seconds)+"\n")
@@ -109,7 +109,7 @@ if diagnose:
         guest_duration=rel(sample["finished"]),
         client_slow=[(t,k,lat) for t,k,lat,*_ in events if lat>=500])
     sample["slow"]=[[n,rel(a),rel(b)] for n,a,b in sample["slow"]]
-    Path("probe-results.json").write_text(json.dumps(sample,indent=2))
+    Path("tests/results/probe-results.json").write_text(json.dumps(sample,indent=2))
 for _ in range(10):
     count=int(compose("exec","-T","db","psql","-U","postgres","-Atc","SELECT count(*) FROM tickets WHERE body->>'Customer'='"+run+"' AND body->>'Status'='Open' AND body->>'Intent' IS NOT NULL"))
     if count==len(created):break
@@ -137,7 +137,7 @@ if opts.label:
       ORDER BY total_exec_time DESC LIMIT 12) s"""
     summary["postgres"]=json.loads(compose("exec","-T","db","psql","-U","postgres","-Atc",sql))
 print(summary["overall"],len(created),count)
-Path("soak-"+(opts.label or str(seconds))+".json").write_text(json.dumps(summary,indent=2))
+Path("tests/results/soak-"+(opts.label or str(seconds))+".json").write_text(json.dumps(summary,indent=2))
 assert count==len(created)>0 and summary["overall"]["errors"]==0 and summary["overall"]["p95"]<500
 
 

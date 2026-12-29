@@ -14,7 +14,7 @@ The current local staging release passed the tested controls and workload gates.
 | Browser and service configuration | Added referrer and browser permissions policies, production HSTS, request deadlines and bounded metrics HTTP settings. Metrics default to loopback outside Compose. The staging scrape port is internal. Extended ignore files to cover key files and environment variants. |
 | Database and runtime | Narrowed temporary fixture grants to match application requirements. Verified the AI role can read handbook data but cannot read tickets, the app cannot delete events, neither role is a database administrator and both runtime processes run as UID 65532. |
 | Packages | Initial Python audit reported packaging tool advisories. Updated pip to 26.3.1 and setuptools to 84.1.0. Switched container builds to Go 1.27 and refreshed OIDC, JOSE, JWT, PostgreSQL and OAuth modules. npm audit, pip-audit against the installed Python inventory and govulncheck at module level reported no known advisories in their checked inventories. Module verification, Go tests, go vet, pip check, TypeScript and Docker builds passed. Advisory databases change over time. |
-| Regression | Passed controls_test.py, smoke.py, browser_test.py, dag_test.py, verify.py, test_ai.py, sso_test.py, volume_test.py, soak.py and k6. Added controls and a 90-second workload to the CI definition. Hosted CI was not run. |
+| Regression | Passed tests/controls_test.py, tests/smoke.py, tests/browser_test.py, tests/dag_test.py, tests/verify.py, tests/test_ai.py, tests/sso_test.py, tests/volume_test.py, tests/soak.py and k6. Added controls and a 90-second workload to the CI definition. Hosted CI was not run. |
 
 ## Workload
 

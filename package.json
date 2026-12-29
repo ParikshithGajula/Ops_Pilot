@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit --jsx react-jsx --module preserve --target es2022 --skipLibCheck --types vite/client main.tsx",
-    "build": "node build.cjs",
-    "demo": "npm test -- portfolio/index.tsx && node portfolio/build.cjs"
+    "test": "tsc --noEmit --jsx react-jsx --module preserve --target es2022 --skipLibCheck --types vite/client frontend/main.tsx",
+    "build": "node frontend/build.cjs",
+    "demo": "npm test -- frontend/demo/index.tsx && node frontend/demo/build.cjs"
   },
   "keywords": [],
   "author": "",

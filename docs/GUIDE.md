@@ -1,5 +1,21 @@
 # OpsPilot technical guide
 
+## Project layout
+
+Run commands from the repository root unless indicated otherwise.
+
+| Folder | Contents |
+| --- | --- |
+| [frontend](../frontend) | React app, workflow editor and browser demo |
+| [backend](../backend) | Go API, routing engine, scheduler and Go unit tests |
+| [ai](../ai) | Python classifier and reply suggestions |
+| [database](../database) | PostgreSQL role setup |
+| [monitoring](../monitoring) | Prometheus rules and Grafana dashboards |
+| [tests](../tests) | Browser, API and load tests with saved results |
+| [staging](../staging) | Isolated sign-in and notification fixtures |
+| [evaluation](../evaluation) | Labeled examples and model comparison |
+| [docs](.) | [API specification](openapi.yaml), deployment and test reports |
+
 ## How it works
 
 ```mermaid
@@ -26,11 +42,11 @@ flowchart LR
 
 | Engineering question | Where to look |
 | --- | --- |
-| How can invalid graphs fail before any action runs? | [Topological batches](engine.go) and [conditional routing](graph.go) |
-| What stops a duplicate create or conflicting refund? | [Transactional ticket handling](main.go) and [concurrent API test](smoke.py) |
-| How does recurrence survive downtime? | [Slot calculation and row locks](schedule.go) and [two-interval test](schedule_test.py) |
-| Which claims about model quality are supported? | [Intent evaluation](evaluation/README.md) and [grounding tests](test_ai.py) |
-| How do users and workspaces stay separate? | [Sessions and grants](access.go), [OIDC](sso.go) and [control checks](controls_test.py) |
+| How can invalid graphs fail before any action runs? | [Topological batches](../backend/engine.go) and [conditional routing](../backend/graph.go) |
+| What stops a duplicate create or conflicting refund? | [Transactional ticket handling](../backend/main.go) and [concurrent API test](../tests/smoke.py) |
+| How does recurrence survive downtime? | [Slot calculation and row locks](../backend/schedule.go) and [two-interval test](../tests/schedule_test.py) |
+| Which claims about model quality are supported? | [Intent evaluation](../evaluation/README.md) and [grounding tests](../tests/test_ai.py) |
+| How do users and workspaces stay separate? | [Sessions and grants](../backend/access.go), [OIDC](../backend/sso.go) and [control checks](../tests/controls_test.py) |
 
 ## Performance
 
@@ -71,7 +87,7 @@ Grafana is at http://127.0.0.1:3000/d/opspilot with username admin and GRAFANA_P
 
 React and TypeScript poll Go every 1.5 seconds. Server-side filters include q, status, id and offset. Pages hold 100 tickets. The summary endpoint returns workspace counts and UTC daily volume. See openapi.yaml. POST /api/session accepts a JSON Key and returns a JSON string. Use Authorization Bearer on tenant endpoints. POST /api/tickets requires Idempotency-Key on creation. A unique database constraint serializes retries. Conflicting payloads return 409. Updates lock the tenant ticket and commit events with the status change.
 
-The payment intake endpoint is a simulator bound to Acme. Send X-Timestamp as Unix seconds and X-Signature as hexadecimal HMAC-SHA256 of timestamp, period and exact raw body with WEBHOOK_SECRET. The accepted clock window is five minutes. Event identifies a replay. See smoke.py for a signed example.
+The payment intake endpoint is a simulator bound to Acme. Send X-Timestamp as Unix seconds and X-Signature as hexadecimal HMAC-SHA256 of timestamp, period and exact raw body with WEBHOOK_SECRET. The accepted clock window is five minutes. Event identifies a replay. See tests/smoke.py for a signed example.
 
 PostgreSQL stores one row per ticket, a tenant rule and append-only application events. Each ticket snapshots the tenant rule at creation. Four workers claim due rows using FOR UPDATE SKIP LOCKED. The transaction holds the ticket lock during inference. Process termination rolls back the claim. The Go DAG planner checks for cycles and missing dependencies before launching each parallel level. Routing joins triage and simulated payment. Delays range from zero to 24 hours. Failed attempts back off for 2, 4 and 8 seconds. Four failures move the ticket to Failed. Restarting can repeat inference and associated costs.
 
@@ -79,18 +95,18 @@ Python uses character TF-IDF and separate linear SVMs for intent and sentiment. 
 
 ## Test on an isolated synthetic stack
 
-The tests create and resolve simulated payments. The schedule test adds two review tickets in North. smoke.py temporarily replaces the Acme rule and restores it in a finally block. Do not run against a shared production tenant.
+The tests create and resolve simulated payments. The schedule test adds two review tickets in North. tests/smoke.py temporarily replaces the Acme rule and restores it in a finally block. Do not run against a shared production tenant.
 
 ```powershell
-python controls_test.py
-python smoke.py
+python tests/controls_test.py
+python tests/smoke.py
 python -m pip install playwright==1.58.0
 # Windows uses installed Edge. On Linux install Playwright Chromium.
-python browser_test.py
-python dag_test.py
-python schedule_test.py  # Two real intervals. Requires an idle North workspace.
-Get-Content -Raw test_ai.py | docker compose exec -T ai python -
-python verify.py
+python tests/browser_test.py
+python tests/dag_test.py
+python tests/schedule_test.py  # Two real intervals. Requires an idle North workspace.
+Get-Content -Raw tests/test_ai.py | docker compose exec -T ai python -
+python tests/verify.py
 docker compose run --rm load
 ```
 
@@ -102,10 +118,10 @@ The separate staging.yaml project runs its own temporary database, local certifi
 
 ```powershell
 docker compose -f staging.yaml up --build --wait -d
-python sso_test.py
-python volume_test.py
-python inbox_test.py
-python soak.py  # 600 seconds. Use --seconds 90 for the shorter CI check.
+python tests/sso_test.py
+python tests/volume_test.py
+python tests/inbox_test.py
+python tests/soak.py  # 600 seconds. Use --seconds 90 for the shorter CI check.
 docker compose -f staging.yaml down
 ```
 
@@ -122,4 +138,4 @@ See LATENCY.md for the 16-client comparison and timing definitions. Only staging
 
 ## Reproduce the preview
 
-Use Node 24 and run `npm ci`, then `npm run demo`. Open dist-demo/index.html or run `python portfolio_test.py` to exercise it with Playwright. The Pages workflow publishes only dist-demo. See [security notes](SECURITY.md) and [deployment boundaries](DEPLOYMENT.md).
+Use Node 24 and run `npm ci`, then `npm run demo`. Open dist-demo/index.html or run `python tests/portfolio_test.py` to exercise it with Playwright. The Pages workflow publishes only dist-demo. See [security notes](../SECURITY.md) and [deployment boundaries](DEPLOYMENT.md).

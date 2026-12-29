@@ -1,6 +1,6 @@
 const fs = require("fs");
 require("esbuild-wasm").buildSync({
-  entryPoints: ["portfolio/index.tsx"],
+  entryPoints: ["frontend/demo/index.tsx"],
   bundle: true,
   minify: true,
   outdir: "dist-demo",
